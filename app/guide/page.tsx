@@ -12,7 +12,7 @@ export default function GuidePage() {
   return (
     <>
       <SiteHeader />
-      <Panel className="flex min-h-[720px] flex-col items-center justify-center">
+      <Panel fill className="flex short:py-8 flex-col items-center justify-center">
         <h1 className="text-[32px] font-bold">네이버 플레이스 URL 찾는 방법</h1>
         <p className="mt-2 text-muted-foreground">우리 가게의 상세 페이지 주소를 복사해 주세요.</p>
         <ol className="mt-10 flex w-full max-w-[560px] flex-col gap-4">

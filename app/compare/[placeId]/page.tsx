@@ -14,7 +14,7 @@ export default async function ComparePage({ params }: { params: Promise<{ placeI
   return (
     <>
       <SiteHeader />
-      <Panel className="flex min-h-[720px] flex-col items-center justify-center text-center">
+      <Panel fill className="flex short:py-8 flex-col items-center justify-center text-center">
         {resolved.status === "needs_collection" ? (
           <NeedsCollection />
         ) : (

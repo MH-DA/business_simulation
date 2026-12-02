@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   return (
     <>
       <SiteHeader />
-      <Panel className="flex min-h-[720px] items-center justify-center">
+      <Panel fill className="flex short:py-8 items-center justify-center">
         <SignupForm next={next} />
       </Panel>
     </>

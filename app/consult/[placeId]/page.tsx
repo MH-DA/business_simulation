@@ -28,7 +28,7 @@ export default async function ConsultPage({
     return (
       <>
         <SiteHeader />
-        <Panel className="flex min-h-[720px] flex-col items-center justify-center">
+        <Panel fill className="flex short:py-8 flex-col items-center justify-center">
           <NeedsCollection />
         </Panel>
       </>

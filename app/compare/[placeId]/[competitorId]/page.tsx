@@ -17,7 +17,7 @@ export default async function CompareResultPage({ params }: { params: Promise<{ 
     return (
       <>
         <SiteHeader />
-        <Panel className="flex min-h-[720px] flex-col items-center justify-center text-center">
+        <Panel fill className="flex short:py-8 flex-col items-center justify-center text-center">
           <NeedsCollection />
           {mine.status === "ok" && (
             <Link href={`/consult/${encodeURIComponent(placeId)}`} className="mt-4 text-sm text-primary underline underline-offset-4">
@@ -32,7 +32,7 @@ export default async function CompareResultPage({ params }: { params: Promise<{ 
   return (
     <>
       <SiteHeader />
-      <Panel>
+      <Panel center>
         <CompareView view={buildCompareView(mine.data, other.data)} />
       </Panel>
     </>
