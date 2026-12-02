@@ -96,8 +96,8 @@ function ProfileWizard({ initial, onDone }: { initial: ProfileAnswers; onDone: (
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1280px] px-4 pb-10 sm:px-0">
-      <div className="flex min-h-[720px] flex-col items-center rounded-[40px] bg-panel px-5 py-16 sm:rounded-panel sm:px-[86px] sm:py-20">
+    <main className="mx-auto w-full max-w-[1328px] px-4 pb-10 sm:px-6">
+      <div className="flex min-h-[720px] flex-col items-center rounded-[40px] bg-panel px-5 py-16 sm:rounded-panel sm:px-10 sm:py-20 xl:px-[86px]">
         <ol className="flex w-full max-w-[720px] items-center" aria-label="성향 파악 단계">
           {PROFILE_STEPS.map((s, i) => {
             const state = i < step ? "done" : i === step ? "now" : "todo";

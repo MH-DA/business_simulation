@@ -3,6 +3,19 @@
 @import "@fontsource-variable/noto-sans-kr";
 @import "@fontsource/jua";
 
+/* 노트북처럼 넓지만 세로가 낮은 화면(가로 1024px 이상, 세로 880px 이하)에서 간격을 줄일 때 쓴다. 예: short:py-8 */
+@custom-variant short {
+  @media (min-width: 64rem) and (max-height: 880px) {
+    @slot;
+  }
+}
+/* 세로가 더 낮은 화면(세로 720px 이하)에서 한 번 더 줄일 때. 예: tight:py-6 */
+@custom-variant tight {
+  @media (min-width: 64rem) and (max-height: 720px) {
+    @slot;
+  }
+}
+
 /*
   디자인 토큰 — Figma "오늘마케팅 · 시작 화면 2가지 시안" (PLACEMENT, 네이버 컬러 버전) 기준.
   shadcn/ui 의미 이름(--primary, --card ...)에 맞춰 두어 컴포넌트가 자동으로 이 테마를 쓴다.

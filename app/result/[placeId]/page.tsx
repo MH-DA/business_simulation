@@ -26,7 +26,7 @@ export default async function ResultPage({ params }: { params: Promise<{ placeId
   return (
     <>
       <SiteHeader />
-      <Panel>
+      <Panel className="short:py-8 tight:py-5">
         {user ? (
           <ResultView view={view} />
         ) : (
