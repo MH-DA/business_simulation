@@ -19,6 +19,7 @@ export function ResultView({ view, locked = false }: { view: ResultViewModel; lo
   const [slide, setSlide] = useState(0);
   const [insights, setInsights] = useState<Insights | null>(null);
   const introRef = useRef<HTMLDialogElement>(null);
+  const hoursRef = useRef<HTMLDialogElement>(null);
   const { store } = view;
 
   useEffect(() => {
@@ -55,7 +56,11 @@ export function ResultView({ view, locked = false }: { view: ResultViewModel; lo
             <ul className="mt-2 flex flex-col gap-0.5 text-[15px] leading-[1.55] text-muted-foreground">
               <InfoRow icon={MapPin} text={store.address ?? "주소 확인 전"} />
               <InfoRow icon={CalendarDays} text={store.closedDays ?? "휴무일 확인 전"} />
-              <InfoRow icon={Clock} text={store.openHours ? `영업시간 ${store.openHours}` : "영업시간 확인 전"} />
+              {store.openHours ? (
+                <HoursRow hours={store.openHours} onMore={() => hoursRef.current?.showModal()} />
+              ) : (
+                <InfoRow icon={Clock} text="영업시간 확인 전" />
+              )}
             </ul>
             {(!store.openHours || !store.closedDays) && <GuideLink slug="hours" text="영업시간·휴무일 설정 방법" />}
           </section>
@@ -151,6 +156,29 @@ export function ResultView({ view, locked = false }: { view: ResultViewModel; lo
         <p className="mt-6 font-bold">{store.name}</p>
         <p className="mt-2 whitespace-pre-line leading-relaxed text-muted-foreground">{store.intro}</p>
       </dialog>
+
+      {store.openHours && (
+        <dialog
+          ref={hoursRef}
+          aria-labelledby="hours-title"
+          className="m-auto w-[min(520px,calc(100%-32px))] rounded-card bg-card p-8 shadow-xl backdrop:bg-black/30"
+          onClick={(e) => e.target === hoursRef.current && hoursRef.current?.close()}
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 id="hours-title" className="text-xl font-bold">
+                영업시간
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">네이버 플레이스에 등록된 영업시간이에요.</p>
+            </div>
+            <button type="button" onClick={() => hoursRef.current?.close()} aria-label="닫기" className="text-muted-foreground">
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
+          <p className="mt-6 font-bold">{store.name}</p>
+          <p className="mt-2 whitespace-pre-line break-words leading-relaxed text-muted-foreground">{store.openHours}</p>
+        </dialog>
+      )}
     </>
   );
 }
@@ -160,6 +188,36 @@ function InfoRow({ icon: Icon, text }: { icon: typeof MapPin; text: string }) {
     <li className="flex items-center gap-2">
       <Icon className="size-[18px] shrink-0 text-[#c4cbd0]" aria-hidden />
       {text}
+    </li>
+  );
+}
+
+// 영업시간이 한 줄을 넘으면 말줄임(…)으로 줄이고 "더보기"로 전체를 보여준다. 길이는 실제 화면 폭으로 잰다.
+function HoursRow({ hours, onMore }: { hours: string; onMore: () => void }) {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [overflow, setOverflow] = useState(false);
+
+  useEffect(() => {
+    const el = textRef.current;
+    if (!el) return;
+    const check = () => setOverflow(el.scrollWidth > el.clientWidth + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hours]);
+
+  return (
+    <li className="flex items-center gap-2">
+      <Clock className="size-[18px] shrink-0 text-[#c4cbd0]" aria-hidden />
+      <span ref={textRef} className="min-w-0 flex-1 truncate" title={overflow ? hours : undefined}>
+        영업시간 {hours.replace(/\s*\n\s*/g, " · ")}
+      </span>
+      {overflow && (
+        <button type="button" onClick={onMore} className="shrink-0 text-sm font-light text-primary underline underline-offset-2">
+          더보기
+        </button>
+      )}
     </li>
   );
 }
@@ -185,6 +243,16 @@ function GuideLink({ slug, text }: { slug: string; text: string }) {
   );
 }
 
+// GuideLink와 똑같이 생겼지만 눌러도 아무 일도 일어나지 않는 버튼 (가이드 시안이 없는 항목용)
+function GuideButtonPlaceholder({ text }: { text: string }) {
+  return (
+    <button type="button" className="mt-2 inline-flex cursor-default items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+      {text}
+      <ArrowRight className="size-3" aria-hidden />
+    </button>
+  );
+}
+
 function StatusCard({ item }: { item: StatusItem }) {
   const on = item.state === "on";
   return (
@@ -200,7 +268,14 @@ function StatusCard({ item }: { item: StatusItem }) {
         </span>
       </div>
       <p className={`text-xs ${on ? "text-on-text" : "text-off-text"}`}>{item.text}</p>
-      {!on && GUIDE_BY_STATUS_LABEL[item.label] && <GuideLink slug={GUIDE_BY_STATUS_LABEL[item.label]} text="설정 방법 보기" />}
+      {/* 모든 카드에 같은 버튼을 둬서 박스 높이를 맞춘다. 가이드가 있는 항목만 링크, 나머지는 모양만 같은 버튼(동작 없음). */}
+      <div className="mt-auto">
+        {GUIDE_BY_STATUS_LABEL[item.label] ? (
+          <GuideLink slug={GUIDE_BY_STATUS_LABEL[item.label]} text="설정 방법 보기" />
+        ) : (
+          <GuideButtonPlaceholder text="설정 방법 보기" />
+        )}
+      </div>
     </li>
   );
 }
