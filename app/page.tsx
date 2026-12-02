@@ -6,7 +6,7 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
-      <Panel className="flex min-h-[720px] flex-col items-center justify-center text-center">
+      <Panel fill className="flex short:py-8 flex-col items-center justify-center text-center">
         <h1 className="text-[34px] font-bold leading-[1.35] sm:text-[44px]">
           오늘은 우리 가게에
           <br />
@@ -15,7 +15,7 @@ export default function Home() {
         <p className="mt-3 text-base text-muted-foreground sm:text-lg">
           가게를 먼저 살펴보고, 오늘 실천할 수 있는 마케팅을 제안해드릴게요.
         </p>
-        <div className="mt-24 w-full max-w-[660px]">
+        <div className="mt-24 w-full max-w-[660px] short:mt-14 tight:mt-10">
           <StartForm />
         </div>
       </Panel>

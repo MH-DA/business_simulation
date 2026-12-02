@@ -14,7 +14,7 @@ export default async function ResultPage({ params }: { params: Promise<{ placeId
     return (
       <>
         <SiteHeader />
-        <Panel className="flex min-h-[720px] flex-col items-center justify-center">
+        <Panel fill className="flex short:py-8 flex-col items-center justify-center">
           <NeedsCollection />
         </Panel>
       </>
@@ -26,7 +26,7 @@ export default async function ResultPage({ params }: { params: Promise<{ placeId
   return (
     <>
       <SiteHeader />
-      <Panel className="short:py-8 tight:py-5">
+      <Panel center className="short:py-8 tight:py-5">
         {user ? (
           <ResultView view={view} />
         ) : (

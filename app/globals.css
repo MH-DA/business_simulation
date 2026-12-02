@@ -3,9 +3,9 @@
 @import "@fontsource-variable/noto-sans-kr";
 @import "@fontsource/jua";
 
-/* 노트북처럼 넓지만 세로가 낮은 화면(가로 1024px 이상, 세로 880px 이하)에서 간격을 줄일 때 쓴다. 예: short:py-8 */
+/* 노트북처럼 넓지만 세로가 낮은 화면(가로 1024px 이상, 세로 960px 이하)에서 간격을 줄일 때 쓴다. 예: short:py-8 */
 @custom-variant short {
-  @media (min-width: 64rem) and (max-height: 880px) {
+  @media (min-width: 64rem) and (max-height: 960px) {
     @slot;
   }
 }

@@ -44,7 +44,7 @@ export function AnalyzingView({ jobId }: { jobId: string }) {
   }, [jobId, router]);
 
   return (
-    <Panel className="flex min-h-[720px] flex-col items-center justify-center text-center">
+    <Panel fill className="flex short:py-8 flex-col items-center justify-center text-center">
       {job?.status === "needs_collection" ? (
         <NeedsCollection />
       ) : missing || job?.status === "failed" ? (
