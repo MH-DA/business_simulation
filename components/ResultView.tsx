@@ -36,20 +36,20 @@ export function ResultView({ view, locked = false }: { view: ResultViewModel; lo
 
   return (
     <>
-      <h1 className="break-keep text-[26px] font-bold leading-[1.45] sm:text-[32px]">우리 가게 분석을 완료했어요!</h1>
+      <h1 className="break-keep text-[26px] font-bold leading-[1.45] sm:text-[32px] short:text-[26px]">우리 가게 분석을 완료했어요!</h1>
       {view.isDemo && (
         <p className="mt-3 rounded-tile bg-card px-4 py-3 text-sm text-muted-foreground">
           아직 이 가게의 수집 정보가 없어서 샘플 가게 데이터로 화면을 보여드리고 있어요.
         </p>
       )}
 
-      <div className="mt-6 grid grid-cols-1 gap-[15px] lg:grid-cols-[410px_minmax(0,1fr)]">
+      <div className="mt-6 grid grid-cols-1 gap-[15px] short:mt-4 tight:mt-2 lg:grid-cols-[410px_minmax(0,1fr)]">
         {/* 왼쪽: 기본 가게 정보 + 키워드·소개글 */}
         <div className="flex flex-col gap-1.5">
-          <section className="rounded-card border bg-card px-[26px] py-5">
+          <section className="rounded-card border bg-card px-[26px] py-5 short:py-4">
             <p className="text-sm font-bold text-primary">기본 가게 정보</p>
             <div className="mt-0.5 flex items-start justify-between gap-3">
-              <h2 className="break-keep text-[28px] font-bold leading-[1.4] sm:text-[32px]">{store.name}</h2>
+              <h2 className="break-keep text-[28px] font-bold leading-[1.4] sm:text-[32px] short:text-[26px]">{store.name}</h2>
               {store.rating != null && <p className="mt-3 shrink-0 text-[17px] font-bold text-star">★ {store.rating.toFixed(1)}</p>}
             </div>
             <p className="text-base text-muted-foreground">{store.category.split(",").join(" · ")}</p>
@@ -65,7 +65,7 @@ export function ResultView({ view, locked = false }: { view: ResultViewModel; lo
             {(!store.openHours || !store.closedDays) && <GuideLink slug="hours" text="영업시간·휴무일 설정 방법" />}
           </section>
 
-          <section className="flex-1 rounded-card border bg-card px-[26px] py-5">
+          <section className="flex-1 rounded-card border bg-card px-[26px] py-5 short:py-4">
             <p className="text-sm font-bold text-primary">현재 확인된 키워드</p>
             <ul className="mt-2 flex gap-2">
               {view.chips.map((c) => (
@@ -75,7 +75,7 @@ export function ResultView({ view, locked = false }: { view: ResultViewModel; lo
               ))}
               {view.chips.length === 0 && <li className="text-sm text-muted-foreground">확인된 키워드가 아직 없어요</li>}
             </ul>
-            <div className="mt-[52px] flex items-center justify-between">
+            <div className="mt-[52px] flex items-center justify-between short:mt-6">
               <p className="text-sm font-bold text-primary">현재 가게 소개글</p>
               {store.intro && (
                 <button type="button" onClick={() => introRef.current?.showModal()} className="text-sm font-light text-primary underline underline-offset-2">
@@ -91,7 +91,7 @@ export function ResultView({ view, locked = false }: { view: ResultViewModel; lo
         </div>
 
         {/* 오른쪽: 슬라이드 패널 */}
-        <section className="flex min-h-[495px] flex-col rounded-card border bg-card px-6 pb-5 pt-6" aria-roledescription="슬라이드" aria-label={`${SLIDES[slide]} (${slide + 1}/${SLIDES.length})`}>
+        <section className="flex min-h-[495px] flex-col rounded-card border bg-card px-6 pb-5 pt-6 short:min-h-[440px] short:pb-3 short:pt-4 tight:min-h-[400px] tight:pt-3" aria-roledescription="슬라이드" aria-label={`${SLIDES[slide]} (${slide + 1}/${SLIDES.length})`}>
           <div className="flex-1">
             {slide === 0 && <StatusSlide items={view.status} />}
             {slide === 1 && <ReviewSlide view={view} insights={insights} />}
@@ -100,7 +100,7 @@ export function ResultView({ view, locked = false }: { view: ResultViewModel; lo
           {slide === SLIDES.length - 1 && (
             <p className="mt-4 text-center text-xs text-primary">비교해 보고 싶은 가게가 있다면, 다음 단계에서 나란히 볼 수 있어요!</p>
           )}
-          <nav className="mt-4 flex items-center justify-center gap-3" aria-label="분석 결과 넘기기">
+          <nav className="mt-4 flex items-center justify-center gap-3 short:mt-2" aria-label="분석 결과 넘기기">
             <button type="button" onClick={() => setSlide((s) => Math.max(0, s - 1))} disabled={slide === 0} aria-label="이전" className="text-muted-foreground disabled:opacity-30">
               <ChevronLeft className="size-4" aria-hidden />
             </button>
@@ -127,10 +127,10 @@ export function ResultView({ view, locked = false }: { view: ResultViewModel; lo
         </section>
       </div>
 
-      <div className="mt-11 flex justify-center">
+      <div className="mt-11 flex justify-center short:mt-5 tight:mt-3">
         <Link
           href={`/compare/${encodeURIComponent(store.placeId)}`}
-          className="inline-flex h-[60px] w-[240px] items-center justify-center gap-1 rounded-tile bg-primary text-[17px] font-bold text-primary-foreground transition hover:brightness-110"
+          className="inline-flex h-[60px] w-[240px] short:h-12 tight:h-11 items-center justify-center gap-1 rounded-tile bg-primary text-[17px] font-bold text-primary-foreground transition hover:brightness-110"
         >
           다음 단계로 <ArrowRight className="size-[18px]" aria-hidden />
         </Link>
@@ -234,9 +234,9 @@ function SlideTitle({ title, note }: { title: string; note?: string }) {
 const PUBLIC_NOTE = "현재 네이버 플레이스에 공개된 정보를 기준으로 분석했으며, 실제 가게 상황과 다를 수 있어요.";
 
 // 스마트플레이스 설정 가이드(/guide/[topic])로 가는 작은 링크
-function GuideLink({ slug, text }: { slug: string; text: string }) {
+function GuideLink({ slug, text, className = "mt-2" }: { slug: string; text: string; className?: string }) {
   return (
-    <Link href={`/guide/${slug}`} className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+    <Link href={`/guide/${slug}`} className={`${className} inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2`}>
       {text}
       <ArrowRight className="size-3" aria-hidden />
     </Link>
@@ -246,7 +246,7 @@ function GuideLink({ slug, text }: { slug: string; text: string }) {
 // GuideLink와 똑같이 생겼지만 눌러도 아무 일도 일어나지 않는 버튼 (가이드 시안이 없는 항목용)
 function GuideButtonPlaceholder({ text }: { text: string }) {
   return (
-    <button type="button" className="mt-2 inline-flex cursor-default items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+    <button type="button" className="inline-flex cursor-default items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
       {text}
       <ArrowRight className="size-3" aria-hidden />
     </button>
@@ -256,7 +256,7 @@ function GuideButtonPlaceholder({ text }: { text: string }) {
 function StatusCard({ item }: { item: StatusItem }) {
   const on = item.state === "on";
   return (
-    <li className={`flex flex-col gap-3 rounded-tile border px-[18px] pb-3.5 pt-[17px] ${on ? "border-on-border bg-on-bg" : "border-off-border bg-off-bg"}`}>
+    <li className={`flex flex-col gap-2 rounded-tile border px-[18px] pb-3.5 pt-[17px] short:gap-1.5 short:pb-2.5 short:pt-3 tight:gap-1 tight:pb-2 tight:pt-2 ${on ? "border-on-border bg-on-bg" : "border-off-border bg-off-bg"}`}>
       <div className="flex h-7 items-center justify-between gap-2">
         <p className="text-base font-bold">{item.label}</p>
         <span
@@ -271,7 +271,7 @@ function StatusCard({ item }: { item: StatusItem }) {
       {/* 모든 카드에 같은 버튼을 둬서 박스 높이를 맞춘다. 가이드가 있는 항목만 링크, 나머지는 모양만 같은 버튼(동작 없음). */}
       <div className="mt-auto">
         {GUIDE_BY_STATUS_LABEL[item.label] ? (
-          <GuideLink slug={GUIDE_BY_STATUS_LABEL[item.label]} text="설정 방법 보기" />
+          <GuideLink slug={GUIDE_BY_STATUS_LABEL[item.label]} text="설정 방법 보기" className="" />
         ) : (
           <GuideButtonPlaceholder text="설정 방법 보기" />
         )}
@@ -284,7 +284,7 @@ function StatusSlide({ items }: { items: StatusItem[] }) {
   return (
     <>
       <SlideTitle title="우리 가게의 플레이스 활용 현황" note={PUBLIC_NOTE} />
-      <ul className="mt-5 grid gap-[14px] sm:grid-cols-2">
+      <ul className="mt-5 grid gap-[14px] sm:grid-cols-2 short:mt-3 short:gap-2.5 tight:mt-2 tight:gap-2">
         {items.map((it) => (
           <StatusCard key={it.label} item={it} />
         ))}
