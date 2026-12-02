@@ -7,7 +7,7 @@ import { LogoutButton } from "./LogoutButton";
 export async function SiteHeader() {
   const user = await getCurrentUser();
   return (
-    <header className="mx-auto flex w-full max-w-[1280px] items-center justify-between px-5 pb-4 pt-8 sm:px-0 short:pb-2 short:pt-4 tight:pt-2">
+    <header className="mx-auto flex w-full max-w-[1328px] items-center justify-between px-5 pb-4 pt-8 sm:px-6 short:pb-2 short:pt-4 tight:pt-2">
       <Link href="/" className="flex items-center gap-1.5" aria-label={`${SERVICE_NAME} 처음으로`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/figma/logo.png" alt="" width={42} height={42} className="size-[42px]" />

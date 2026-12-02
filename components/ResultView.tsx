@@ -43,7 +43,7 @@ export function ResultView({ view, locked = false }: { view: ResultViewModel; lo
         </p>
       )}
 
-      <div className="mt-6 grid grid-cols-1 gap-[15px] short:mt-4 tight:mt-2 lg:grid-cols-[410px_minmax(0,1fr)]">
+      <div className="mt-6 grid grid-cols-1 gap-[15px] short:mt-4 tight:mt-2 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[410px_minmax(0,1fr)]">
         {/* 왼쪽: 기본 가게 정보 + 키워드·소개글 */}
         <div className="flex flex-col gap-1.5">
           <section className="rounded-card border bg-card px-[26px] py-5 short:py-4">
@@ -258,7 +258,7 @@ function StatusCard({ item }: { item: StatusItem }) {
   return (
     <li className={`flex flex-col gap-2 rounded-tile border px-[18px] pb-3.5 pt-[17px] short:gap-1.5 short:pb-2.5 short:pt-3 tight:gap-1 tight:pb-2 tight:pt-2 ${on ? "border-on-border bg-on-bg" : "border-off-border bg-off-bg"}`}>
       <div className="flex h-7 items-center justify-between gap-2">
-        <p className="text-base font-bold">{item.label}</p>
+        <p className="break-keep text-base font-bold">{item.label}</p>
         <span
           className={`flex h-[26px] w-14 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
             on ? "bg-primary text-white" : "bg-off-pill text-off-pill-text"
