@@ -17,7 +17,7 @@ export function createAnthropicGenerate(apiKey: string, model: string = DEFAULT_
       model,
       max_tokens: MAX_TOKENS,
       system: prompt.system,
-      messages: [{ role: "user", content: prompt.user }],
+      messages: [...(prompt.history ?? []), { role: "user", content: prompt.user }],
     });
     let stopReason: string | null | undefined;
     for await (const event of stream) {

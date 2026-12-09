@@ -4,7 +4,8 @@ import type { KnowledgeBase } from "../knowledge/index.ts";
 import { buildComparison } from "../metrics/comparison.ts";
 import { classifyQuestion, topicSignals, type Intent } from "./intent.ts";
 import { MarkerFilter, parseOutput } from "./output.ts";
-import { buildPrompt, type Prompt } from "./prompt.ts";
+import { buildPrompt, type Prompt, type Turn } from "./prompt.ts";
+import { buildStoreFacts } from "./store-context.ts";
 
 export type Generate = (prompt: Prompt) => AsyncIterable<string>;
 
@@ -21,7 +22,19 @@ export type ChatInput = {
   knowledge: KnowledgeBase;
   generate: Generate;
   profile?: string[]; // 성향 파악 답 (lib/profile.ts profileLines 로 검증한 줄)
+  history?: Turn[]; // 같은 대화의 앞선 질문·답 (오래된 것부터)
 };
+
+// 앞선 대화는 최근 것만 넣는다. 길어지면 비용이 늘고 오래된 내용은 답에 도움이 적다.
+export const MAX_HISTORY_TURNS = 6; // 질문 3개 + 답 3개
+const HISTORY_CHARS = 1200;
+
+export function trimHistory(history: Turn[] = []): Turn[] {
+  const recent = history.filter((t) => t.content.trim()).slice(-MAX_HISTORY_TURNS);
+  // 첫 메시지는 사장님 질문이어야 한다 (API 규칙)
+  while (recent.length && recent[0].role !== "user") recent.shift();
+  return recent.map((t) => ({ role: t.role, content: t.content.length > HISTORY_CHARS ? `${t.content.slice(0, HISTORY_CHARS)}…` : t.content }));
+}
 
 const INTENT_SIGNAL: Record<Intent, string> = {
   new_customer: "new_customer",
@@ -37,7 +50,7 @@ const FALLBACK_CONFIRM = {
 
 // 질문 → 비교 사실 + 지식 검색 → LLM 답변. 근거 카드는 검색 결과에 실제로 있는 지식 ID만 보여준다.
 export async function* runChat(input: ChatInput): AsyncGenerator<ChatEvent> {
-  const { question, place, competitors, knowledge, generate, profile } = input;
+  const { question, place, competitors, knowledge, generate, profile, history } = input;
   const { intent, type } = classifyQuestion(question);
   const comparison = buildComparison(place.store, competitors[0]?.store, place.collectedAt);
 
@@ -60,6 +73,8 @@ export async function* runChat(input: ChatInput): AsyncGenerator<ChatEvent> {
     chunks,
     guardrails: knowledge.guardrails,
     profile,
+    storeFacts: buildStoreFacts(place),
+    history: trimHistory(history),
   });
 
   const filter = new MarkerFilter();
