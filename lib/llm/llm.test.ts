@@ -204,3 +204,67 @@ test("LLM_PROVIDER=openai 는 OPENAI_API_KEY 가 있을 때만 OpenAI 를 고른
     globalThis.fetch = realFetch;
   }
 });
+
+// ── 답변 품질 개선 (feature/chat-quality) ──
+
+test("가게 자료: 소개글 원문·키워드 비율(참여 인원 기준)·최신 리뷰가 들어가고, 수집 못 한 항목은 '확인 전'", async () => {
+  const { buildStoreFacts } = await import("./store-context.ts");
+  const p = place(store({ intro: "역 앞 24시간 헬스장", keywordParticipants: 50, unchecked: ["representativeKeywords"] }));
+  p.keywordStats = [{ keyword: "기구가 좋아요", count: 20, ratio: 0.1 }];
+  p.reviews = [
+    { body: "예전 리뷰", createdDate: "2026-09-01", votedKeywords: [], source: "mock" },
+    { body: "샤워실이 깨끗해요", createdDate: "2026-10-01", votedKeywords: [], hasOwnerReply: true, source: "mock" },
+  ];
+  const facts = buildStoreFacts(p);
+  assert.match(facts, /역 앞 24시간 헬스장/);
+  assert.match(facts, /대표 키워드: 확인 전/);
+  assert.match(facts, /기구가 좋아요: 20명 \(40%\)/); // 20 ÷ 50, 저장된 ratio(10%)가 아니라 참여 인원 기준
+  assert.match(facts, /수집한 리뷰 2개 중 최신 2개, 사장님 답글 있는 리뷰 1개/);
+  assert.ok(facts.indexOf("샤워실이 깨끗해요") < facts.indexOf("예전 리뷰")); // 최신순
+});
+
+test("가게 자료: 리뷰가 없으면 리뷰를 근거로 말하지 않게 안내한다", async () => {
+  const { buildStoreFacts } = await import("./store-context.ts");
+  assert.match(buildStoreFacts(place(store())), /리뷰 원문: 수집 전/);
+});
+
+test("프롬프트: 가게 자료가 사용자 메시지에 들어가고, 구체성 원칙이 시스템 프롬프트에 있다", () => {
+  const p = place(store({ intro: "역 앞 24시간 헬스장" }));
+  const prompt = buildPrompt({
+    question: "새소식 뭐 올리지?", type: "실행안 생성", storeName: "우리 가게", industry: "헬스장",
+    comparison: buildComparison(p.store, undefined, p.collectedAt), chunks: [], guardrails, storeFacts: "소개글: \"역 앞 24시간 헬스장\"",
+  });
+  assert.match(prompt.user, /\[우리 가게 자료\][\s\S]*역 앞 24시간 헬스장/);
+  assert.match(prompt.system, /구체성 원칙/);
+  assert.match(prompt.system, /복사해 쓸 수 있는 완성 문구/);
+  assert.match(prompt.system, /점수, 순위/); // 기존 원칙은 그대로
+});
+
+test("질문 분류: '써줘', '뭐 올리지', '더 짧게' 같은 요청은 실행안 생성형", () => {
+  assert.equal(classifyQuestion("리뷰 답글 써줘").type, "실행안 생성");
+  assert.equal(classifyQuestion("새소식 뭐 올리지?").type, "실행안 생성");
+  assert.equal(classifyQuestion("방금 그 문구 더 짧게").type, "실행안 생성");
+  assert.equal(classifyQuestion("쿠폰을 뿌려도 될까요?").type, "판단 보조"); // 판단 질문이 우선
+  assert.equal(classifyQuestion("리뷰가 왜 적은 건가요?").type, "진단 설명");
+});
+
+test("이전 대화: 최근 것만, 사장님 질문부터 시작하게 잘라서 LLM에 함께 보낸다", async () => {
+  const { trimHistory, MAX_HISTORY_TURNS } = await import("./chat.ts");
+  const long = Array.from({ length: 10 }, (_, i) => ({ role: (i % 2 ? "assistant" : "user") as "user" | "assistant", content: `m${i}` }));
+  const t = trimHistory(long);
+  assert.ok(t.length <= MAX_HISTORY_TURNS);
+  assert.equal(t[0].role, "user");
+  assert.equal(t.at(-1)?.content, "m9");
+
+  let seen: { history?: unknown[]; user?: string } = {};
+  const generate: Generate = async function* (prompt) {
+    seen = prompt;
+    yield "네";
+  };
+  await collect(runChat({
+    question: "방금 그 문구 더 짧게", place: place(store()), competitors: [], knowledge: { chunks, guardrails }, generate,
+    history: [{ role: "user", content: "새소식 문구 써줘" }, { role: "assistant", content: "이번 주 새 기구가 들어왔어요" }],
+  }));
+  assert.equal(seen.history?.length, 2);
+  assert.match(seen.user ?? "", /방금 그 문구 더 짧게/);
+});

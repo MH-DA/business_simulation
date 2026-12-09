@@ -11,6 +11,8 @@ const INTENT_RULES: [Intent, RegExp][] = [
 
 const JUDGE = /\S도 (될까|괜찮|되나|되겠|될지)|괜찮을까|해볼까|하는 게 (좋을까|맞을까)|해야 할까/;
 const WHY = /왜|이유|원인/;
+// 무언가를 해 달라·알려 달라는 질문. "새소식 뭐 올리지?", "리뷰 답글 써줘" 같은 질문이 원리 설명으로 빠지지 않게 넓게 잡는다.
+const ACTION = /어떻게|방법|전략|문구|하면 좋|해야|써\s?줘|써\s?주|만들어|짜\s?줘|알려|추천|아이디어|예시|뭐(를|부터)?\s?(올리|쓰|하|해)|무엇을|뭘|고쳐|바꿔|다듬|더 짧게|더 길게|다시/;
 
 export type Classified = { intent: Intent | null; type: QuestionType };
 
@@ -19,7 +21,7 @@ export function classifyQuestion(question: string): Classified {
   // 판단을 구하는 질문이 먼저다. 결론을 대신 내리지 않고 확인 질문으로 끝낸다.
   if (JUDGE.test(question)) return { intent, type: "판단 보조" };
   if (WHY.test(question)) return { intent, type: "진단 설명" };
-  if (/어떻게|방법|전략|문구|하면 좋|해야/.test(question)) return { intent, type: "실행안 생성" };
+  if (ACTION.test(question)) return { intent, type: "실행안 생성" };
   return { intent, type: "진단 설명" };
 }
 

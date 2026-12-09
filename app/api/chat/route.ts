@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { saveExchange, type StoredConfirm, type StoredEvidence } from "@/lib/chats";
+import { getConversation, saveExchange, type StoredConfirm, type StoredEvidence } from "@/lib/chats";
 import { loadKnowledge } from "@/lib/knowledge";
 import { runChat, selectGenerate } from "@/lib/llm";
 import { resolveCompetitor, resolvePlace } from "@/lib/places";
@@ -45,6 +45,16 @@ export async function POST(req: Request) {
   ]);
   const competitors = other?.status === "ok" ? [other.data] : [];
   const conversationId = typeof body?.conversationId === "string" && body.conversationId ? body.conversationId : undefined;
+  // 이어서 쓰는 대화면 앞선 질문·답을 함께 보낸다 ("방금 그 문구 더 짧게" 같은 질문을 알아듣게).
+  // 불러오기에 실패해도 답변은 이번 질문만으로 만든다.
+  const history = conversationId
+    ? await getConversation(user.id, conversationId)
+        .then((c) => (c && c.summary.placeId === placeId ? c.messages.map((m) => ({ role: m.role, content: m.content })) : []))
+        .catch((err) => {
+          console.error("chat history load failed:", err);
+          return [];
+        })
+    : [];
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
@@ -52,7 +62,7 @@ export async function POST(req: Request) {
       const send = (event: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
       try {
         let answer = "";
-        for await (const event of runChat({ question, place: resolved.data, competitors, knowledge, generate, profile: profileLines(body?.profile) })) {
+        for await (const event of runChat({ question, place: resolved.data, competitors, knowledge, generate, profile: profileLines(body?.profile), history })) {
           if (event.type === "delta") {
             answer += event.text;
             send(event);

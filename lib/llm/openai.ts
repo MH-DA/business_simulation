@@ -17,6 +17,7 @@ export function createOpenAIGenerate(apiKey: string, model: string = DEFAULT_OPE
         max_completion_tokens: MAX_TOKENS,
         messages: [
           { role: "system", content: prompt.system },
+          ...(prompt.history ?? []),
           { role: "user", content: prompt.user },
         ],
       }),
