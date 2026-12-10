@@ -62,7 +62,7 @@ export function ResultView({ view, locked = false }: { view: ResultViewModel; lo
                 <InfoRow icon={Clock} text="영업시간 확인 전" />
               )}
             </ul>
-            {(!store.openHours || !store.closedDays) && <GuideLink slug="hours" text="영업시간·휴무일 설정 방법" />}
+            {(!store.openHours || !store.closedDays) && <GuideLink slug="hours" text="영업시간·휴무일 설정 방법" from={store.placeId} />}
           </section>
 
           <section className="flex-1 rounded-card border bg-card px-[26px] py-5 short:py-4">
@@ -86,14 +86,14 @@ export function ResultView({ view, locked = false }: { view: ResultViewModel; lo
             <p className="mt-2 line-clamp-3 text-[15px] leading-[1.55] text-muted-foreground">
               {hasIntro(store) === undefined ? "소개글은 확인 전이에요." : store.intro?.trim() || "등록된 소개글이 없어요."}
             </p>
-            <GuideLink slug="intro" text="소개글 수정 방법" />
+            <GuideLink slug="intro" text="소개글 수정 방법" from={store.placeId} />
           </section>
         </div>
 
         {/* 오른쪽: 슬라이드 패널 */}
         <section className="flex min-h-[495px] flex-col rounded-card border bg-card px-6 pb-5 pt-6 short:min-h-[440px] short:pb-3 short:pt-4 tight:min-h-[400px] tight:pt-3" aria-roledescription="슬라이드" aria-label={`${SLIDES[slide]} (${slide + 1}/${SLIDES.length})`}>
           <div className="flex-1">
-            {slide === 0 && <StatusSlide items={view.status} />}
+            {slide === 0 && <StatusSlide items={view.status} placeId={store.placeId} />}
             {slide === 1 && <ReviewSlide view={view} insights={insights} />}
             {slide === 2 && <AssetSlide items={view.assets} insights={insights} />}
           </div>
@@ -234,9 +234,10 @@ function SlideTitle({ title, note }: { title: string; note?: string }) {
 const PUBLIC_NOTE = "현재 네이버 플레이스에 공개된 정보를 기준으로 분석했으며, 실제 가게 상황과 다를 수 있어요.";
 
 // 스마트플레이스 설정 가이드(/guide/[topic])로 가는 작은 링크
-function GuideLink({ slug, text, className = "mt-2" }: { slug: string; text: string; className?: string }) {
+// from = 지금 보고 있는 가게 placeId. 가이드 화면의 "돌아가기" 버튼이 이 가게 분석 결과로 돌아오는 데 쓴다.
+function GuideLink({ slug, text, from, className = "mt-2" }: { slug: string; text: string; from: string; className?: string }) {
   return (
-    <Link href={`/guide/${slug}`} className={`${className} inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2`}>
+    <Link href={`/guide/${slug}?from=${encodeURIComponent(from)}`} className={`${className} inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2`}>
       {text}
       <ArrowRight className="size-3" aria-hidden />
     </Link>
@@ -253,7 +254,7 @@ function GuideButtonPlaceholder({ text }: { text: string }) {
   );
 }
 
-function StatusCard({ item }: { item: StatusItem }) {
+function StatusCard({ item, placeId }: { item: StatusItem; placeId: string }) {
   const on = item.state === "on";
   return (
     <li className={`flex flex-col gap-2 rounded-tile border px-[18px] pb-3.5 pt-[17px] short:gap-1.5 short:pb-2.5 short:pt-3 tight:gap-1 tight:pb-2 tight:pt-2 ${on ? "border-on-border bg-on-bg" : "border-off-border bg-off-bg"}`}>
@@ -271,7 +272,7 @@ function StatusCard({ item }: { item: StatusItem }) {
       {/* 모든 카드에 같은 버튼을 둬서 박스 높이를 맞춘다. 가이드가 있는 항목만 링크, 나머지는 모양만 같은 버튼(동작 없음). */}
       <div className="mt-auto">
         {GUIDE_BY_STATUS_LABEL[item.label] ? (
-          <GuideLink slug={GUIDE_BY_STATUS_LABEL[item.label]} text="설정 방법 보기" className="" />
+          <GuideLink slug={GUIDE_BY_STATUS_LABEL[item.label]} text="설정 방법 보기" from={placeId} className="" />
         ) : (
           <GuideButtonPlaceholder text="설정 방법 보기" />
         )}
@@ -280,13 +281,13 @@ function StatusCard({ item }: { item: StatusItem }) {
   );
 }
 
-function StatusSlide({ items }: { items: StatusItem[] }) {
+function StatusSlide({ items, placeId }: { items: StatusItem[]; placeId: string }) {
   return (
     <>
       <SlideTitle title="우리 가게의 플레이스 활용 현황" note={PUBLIC_NOTE} />
       <ul className="mt-5 grid gap-[14px] sm:grid-cols-2 short:mt-3 short:gap-2.5 tight:mt-2 tight:gap-2">
         {items.map((it) => (
-          <StatusCard key={it.label} item={it} />
+          <StatusCard key={it.label} item={it} placeId={placeId} />
         ))}
       </ul>
     </>
